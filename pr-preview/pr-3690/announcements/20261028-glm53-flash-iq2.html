@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="green" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>GLM-5.3-Flash at 2-3 Bits per Expert Weight: IQ2_S PTQ Recipes and QAD - Model Optimizer 0.0.1.dev1+gdc0b9c09d</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>GLM-5.3-Flash at 2-3 Bits per Expert Weight: IQ2_S PTQ Recipes and QAD - Model Optimizer 0.0.1.dev1+g1d8a8a1d2</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=e1a1ceaf" />
@@ -791,8 +791,12 @@ took about 35 hours of training, or ~4,500 GPU-hours, not counting restarts.</p>
 PTQ with <code class="docutils literal notranslate"><span class="pre">examples/megatron_bridge/quantize.py</span></code>, QAD with <code class="docutils literal notranslate"><span class="pre">distill.py</span></code>, export with
 <code class="docutils literal notranslate"><span class="pre">export_quantized_megatron_to_hf.py</span></code>, and evaluation with NeMo Evaluator. Only the differences for
 GLM-5.3-Flash are listed here.</p>
-<p><strong>Software.</strong> Use the <code class="docutils literal notranslate"><span class="pre">nemo:26.10</span></code> container with Megatron-Bridge and Model Optimizer from source,
-as described in the <a class="reference external" href="https://github.com/NVIDIA/Model-Optimizer/tree/main/examples/megatron_bridge#pre-requisites" rel="noopener noreferrer" target="_blank">Megatron-Bridge example README</a>.</p>
+<p><strong>Software.</strong> For PTQ and QAD, use the <code class="docutils literal notranslate"><span class="pre">nemo:26.12</span></code> container (or newer) with Model Optimizer
+mounted, as described in the <a class="reference external" href="https://github.com/NVIDIA/Model-Optimizer/tree/main/examples/megatron_bridge#pre-requisites" rel="noopener noreferrer" target="_blank">Megatron-Bridge example README</a>.
+The fake-quant export below takes the FP8 checkpoint as its HF reference, which needs
+Megatron-Bridge’s dtype-preserving export (<code class="docutils literal notranslate"><span class="pre">weight_dtype=&quot;megatron&quot;</span></code>) that <code class="docutils literal notranslate"><span class="pre">nemo:26.12</span></code> lacks:
+run that step in the consolidated Bridge environment from the README’s <a class="reference external" href="https://github.com/NVIDIA/Model-Optimizer/tree/main/examples/megatron_bridge#evaluating-a-qad-checkpoint-in-vllm-with-fake-quantization" rel="noopener noreferrer" target="_blank">fake-quant section</a>,
+or pass a BF16 copy of GLM-5.3-Flash as the reference.</p>
 <p><strong>PTQ (IQ2_S; for IQ2_S + NVFP4 use</strong> <code class="docutils literal notranslate"><span class="pre">iq2_s_experts-nvfp4_down-q8_0_shared_dense-gptq</span></code> <strong>):</strong></p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span data-line="1">torchrun<span class="w"> </span>--nproc_per_node<span class="w"> </span><span class="m">4</span><span class="w"> </span>examples/megatron_bridge/quantize.py<span class="w"> </span>--skip_generate<span class="w"> </span>--no_moe_grouped_gemm<span class="w"> </span><span class="se">\</span>
 </span><span data-line="2"><span class="w">    </span>--hf_model_name_or_path<span class="w"> </span>&lt;glm-5.3-flash-fp8&gt;<span class="w"> </span><span class="se">\</span>
